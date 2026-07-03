@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中文打字练习 · 美美学汉语</title>
+<style>
+:root{
+  --ink:#274A3F;         /* 墨绿 */
+  --ink-2:#1c3830;
+  --sun:#F2A900;         /* 阳光黄 */
+  --sun-2:#d99400;
+  --paper:#FBF5E6;       /* 暖纸 */
+  --paper-2:#f3ead2;
+  --card:#fffdf6;
+  --line:#e3d9bf;
+  --ok:#3f8f5f;
+  --err:#c8493b;
+  --muted:#6d6553;
+  --font:"LXGW WenKai","LXGW WenKai TC","KaiTi","楷体",STKaiti,"Songti SC","Noto Serif SC",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:var(--font);
+  color:var(--ink);
+  background:var(--paper);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='220'%3E%3Ctext x='20' y='150' transform='rotate(-28 20 150)' fill='%23274A3F' fill-opacity='0.045' font-size='26' font-family='KaiTi,serif'%3E@meimeixuehanyu%3C/text%3E%3C/svg%3E");
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto;padding:20px 18px 60px}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--ink);color:var(--sun);display:grid;place-items:center;font-size:26px;line-height:1;box-shadow:0 4px 0 var(--ink-2)}
+.brand h1{margin:0;font-size:22px;letter-spacing:1px}
+.brand .sub{font-size:12px;color:var(--muted);letter-spacing:2px}
+nav{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px}
+nav button{font-family:var(--font);border:0;background:transparent;color:var(--ink);padding:8px 16px;border-radius:9px;cursor:pointer;font-size:15px}
+nav button.active{background:var(--ink);color:#fff}
+
+/* Cards & controls */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 18px;margin-bottom:16px;box-shadow:0 1px 0 var(--paper-2)}
+.card h2{margin:0 0 12px;font-size:17px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:5px;height:18px;background:var(--sun);border-radius:3px;display:inline-block}
+label.fld{display:block;font-size:13px;color:var(--muted);margin:0 0 6px}
+textarea,input[type=text],input[type=number],select{
+  font-family:var(--font);font-size:15px;width:100%;padding:10px 12px;border:1px solid var(--line);
+  border-radius:10px;background:#fff;color:var(--ink);outline:none;
+}
+textarea{min-height:150px;line-height:1.7;resize:vertical}
+textarea:focus,input:focus,select:focus{border-color:var(--sun)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.row>*{flex:1 1 160px}
+.btn{font-family:var(--font);cursor:pointer;border:0;border-radius:11px;padding:11px 20px;font-size:15px;background:var(--ink);color:#fff;box-shadow:0 3px 0 var(--ink-2)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink-2)}
+.btn.sun{background:var(--sun);color:var(--ink-2);box-shadow:0 3px 0 var(--sun-2)}
+.btn.sun:active{box-shadow:0 1px 0 var(--sun-2)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.btn.sm{padding:7px 13px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:6px 12px;border-radius:20px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;user-select:none}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip[disabled]{opacity:.4;cursor:not-allowed}
+.hint{font-size:12.5px;color:var(--muted);line-height:1.7}
+.pill{display:inline-block;background:var(--paper-2);border-radius:8px;padding:2px 9px;font-size:12px;color:var(--ink)}
+.hidden{display:none!important}
+
+/* Setup grid of options */
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.opt-group .lbl{font-size:13px;color:var(--muted);margin-bottom:7px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:11px;overflow:hidden;background:#fff}
+.seg button{font-family:var(--font);border:0;background:transparent;padding:9px 15px;cursor:pointer;font-size:14px;color:var(--ink)}
+.seg button.on{background:var(--sun);color:var(--ink-2)}
+
+/* Practice */
+.statbar{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 8px;text-align:center}
+.stat .v{font-size:22px;font-weight:700;letter-spacing:.5px}
+.stat .k{font-size:11px;color:var(--muted);margin-top:2px}
+.stat.timer .v{color:var(--ink)}
+.stat.timer.low .v{color:var(--err)}
+.prompt-card{text-align:center;padding:26px 18px}
+.prompt-lead{font-size:13px;color:var(--muted);letter-spacing:2px;margin-bottom:10px}
+.prompt-text{font-size:30px;line-height:1.35;min-height:44px;color:var(--ink)}
+.prompt-text.small{font-size:24px}
+.prompt-sub{font-size:15px;color:var(--muted);margin-top:8px;min-height:20px}
+.speaker{margin-top:14px}
+
+/* 田字格 cells */
+.cells{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:22px 0 8px;min-height:64px}
+.cell{
+  width:60px;height:60px;border:1.5px solid var(--line);border-radius:10px;background:
+    linear-gradient(var(--sun) 0 0) center/100% 1px no-repeat,
+    linear-gradient(var(--sun) 0 0) center/1px 100% no-repeat,#fff;
+  background-blend-mode:normal;
+  display:grid;place-items:center;font-size:34px;position:relative;transition:.12s;
+}
+.cell .grid-x,.cell .grid-y{position:absolute;background:var(--paper-2)}
+.cell .grid-x{left:6%;right:6%;height:1px;top:50%}
+.cell .grid-y{top:6%;bottom:6%;width:1px;left:50%}
+.cell .ch{position:relative;z-index:2}
+.cell.correct{background:var(--ink);border-color:var(--ink)}
+.cell.correct .ch{color:#fff}
+.cell.correct .grid-x,.cell.correct .grid-y{background:rgba(255,255,255,.15)}
+.cell.wrong{border-color:var(--err);background:#fdecea}
+.cell.wrong .ch{color:var(--err)}
+.cell.cur{border-color:var(--sun);box-shadow:0 0 0 3px rgba(242,169,0,.25)}
+@media (max-width:520px){.cell{width:46px;height:46px;font-size:26px}}
+.shake{animation:sh .3s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.flash-ok{animation:fo .4s}
+@keyframes fo{0%{background:#eaf6ee}100%{background:var(--card)}}
+
+.input-area{display:flex;gap:10px;align-items:center;margin-top:12px}
+#typeInput{font-size:20px;text-align:center;letter-spacing:2px}
+.pc-controls{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+
+/* Result */
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:6px 0 16px}
+.rbox{background:var(--paper-2);border-radius:13px;padding:14px;text-align:center}
+.rbox .v{font-size:26px;font-weight:700}
+.rbox .k{font-size:12px;color:var(--muted)}
+.wrong-list{display:flex;flex-wrap:wrap;gap:8px}
+.wrong-item{background:#fdecea;border:1px solid #f2c9c3;border-radius:9px;padding:6px 11px;font-size:15px}
+.wrong-item small{color:var(--muted);font-size:12px;margin-left:6px}
+
+/* Records */
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12.5px;background:var(--paper-2);position:sticky;top:0}
+tbody tr:hover{background:var(--paper)}
+.tbl-wrap{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.trend{width:100%;height:120px;display:block}
+.rec-summary{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.rs{flex:1 1 120px;background:var(--paper-2);border-radius:12px;padding:12px;text-align:center}
+.rs .v{font-size:22px;font-weight:700}
+.rs .k{font-size:12px;color:var(--muted)}
+.empty{text-align:center;color:var(--muted);padding:26px;font-size:14px}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">字</div>
+      <div>
+        <h1>中文打字练习</h1>
+        <div class="sub">美美学汉语 · @meimeixuehanyu</div>
+      </div>
+    </div>
+    <nav>
+      <button id="navSetup" class="active" onclick="showView('setup')">练习设置</button>
+      <button id="navRecords" onclick="showView('records')">记录表</button>
+    </nav>
+  </header>
+
+  <!-- ================= SETUP ================= -->
+  <section id="view-setup">
+    <div class="card">
+      <h2>导入词语 / 句子</h2>
+      <label class="fld">每行一条。列顺序：<b>汉字 · 拼音 · 英语 · 俄语 · 泰语</b>，用逗号 / 竖线 / 制表符分隔（可只填部分列）。首行可写表头自动识别列。</label>
+      <textarea id="importBox" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="btn sm ghost" onclick="loadSample('mix')">载入示例（中英俄泰）</button>
+        <button class="btn sm ghost" onclick="loadSample('sent')">载入示例（句子）</button>
+        <button class="btn sm ghost" onclick="document.getElementById('importBox').value=''">清空</button>
+      </div>
+      <div id="parseInfo" class="hint" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>练习选项</h2>
+      <div class="opts">
+        <div class="opt-group">
+          <div class="lbl">计时方式</div>
+          <div class="seg" id="segMode">
+            <button data-v="untimed" class="on" onclick="setMode('untimed')">不限时</button>
+            <button data-v="timed" onclick="setMode('timed')">限时</button>
+          </div>
+          <div id="timeWrap" class="hidden" style="margin-top:8px">
+            <div class="seg" id="segTime">
+              <button data-v="60" class="on" onclick="setSeconds(60)">1 分钟</button>
+              <button data-v="120" onclick="setSeconds(120)">2 分钟</button>
+              <button data-v="180" onclick="setSeconds(180)">3 分钟</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="opt-group">
+          <div class="lbl">提示方式（看什么打中文）</div>
+          <div id="langChips" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+
+        <div class="opt-group">
+          <div class="lbl">出题顺序</div>
+          <div class="seg" id="segOrder">
+            <button data-v="seq" class="on" onclick="setOrder('seq')">顺序</button>
+            <button data-v="rand" onclick="setOrder('rand')">随机</button>
+          </div>
+        </div>
+
+        <div class="opt-group">
+          <div class="lbl">其他</div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px">
+            <span class="chip" id="chipPunct" onclick="toggleOpt('ignorePunct',this)">忽略标点</span>
+            <span class="chip" id="chipLoop" onclick="toggleOpt('loop',this)">循环出题</span>
+            <span class="chip on" id="chipHintPy" onclick="toggleOpt('showPinyinHint',this)">显示拼音提示</span>
+          </div>
+        </div>
+      </div>
+      <div style="margin-top:18px;text-align:right">
+        <button class="btn sun" onclick="startPractice()">开始练习 ▸</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PRACTICE ================= -->
+  <section id="view-practice" class="hidden">
+    <div class="statbar">
+      <div class="stat timer" id="statTimer"><div class="v" id="vTimer">0:00</div><div class="k">用时</div></div>
+      <div class="stat"><div class="v" id="vProgress">0/0</div><div class="k">进度</div></div>
+      <div class="stat"><div class="v" id="vDone">0</div><div class="k">完成</div></div>
+      <div class="stat"><div class="v" id="vAcc">100%</div><div class="k">准确率</div></div>
+      <div class="stat"><div class="v" id="vSpeed">0</div><div class="k">字/分</div></div>
+    </div>
+
+    <div class="card prompt-card">
+      <div class="prompt-lead" id="promptLead">拼 音</div>
+      <div class="prompt-text" id="promptText">—</div>
+      <div class="prompt-sub" id="promptSub"></div>
+      <div class="speaker"><button class="btn sm ghost" id="btnSpeak" onclick="speakCurrent()">🔊 朗读</button></div>
+
+      <div class="cells" id="cells"></div>
+
+      <div class="input-area">
+        <input type="text" id="typeInput" autocomplete="off" autocorrect="off" autocapitalize="off"
+               placeholder="用中文输入法打字，回车确认" />
+      </div>
+
+      <div class="pc-controls">
+        <button class="btn sm ghost" onclick="revealHint()">💡 提示答案</button>
+        <button class="btn sm ghost" onclick="skipItem()">跳过 ⤼</button>
+        <button class="btn sm" onclick="finishSession('manual')">结束练习</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section id="view-result" class="hidden">
+    <div class="card">
+      <h2 id="resultTitle">练习完成</h2>
+      <div class="result-grid" id="resultGrid"></div>
+      <div id="wrongWrap"></div>
+      <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn ghost" onclick="showView('records')">查看记录表</button>
+        <button class="btn ghost" onclick="showView('setup')">返回设置</button>
+        <button class="btn sun" onclick="startPractice()">再练一次 ↻</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= RECORDS ================= -->
+  <section id="view-records" class="hidden">
+    <div class="card">
+      <h2>练习记录表</h2>
+      <div class="rec-summary" id="recSummary"></div>
+      <svg class="trend" id="trend" viewBox="0 0 600 120" preserveAspectRatio="none"></svg>
+      <div class="hint" id="trendLabel" style="text-align:center;margin:2px 0 14px"></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr>
+            <th>日期时间</th><th>计时</th><th>提示</th><th>题数</th><th>完成</th><th>准确率</th><th>用时</th><th>字/分</th>
+          </tr></thead>
+          <tbody id="recBody"></tbody>
+        </table>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+        <button class="btn sm ghost" onclick="exportCSV()">导出 CSV</button>
+        <button class="btn sm ghost" onclick="clearRecords()">清空记录</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 美美学汉语 · 单文件离线可用 · 数据仅保存在本机浏览器</footer>
+</div>
+
+<script>
+/* ============ 状态 ============ */
+const PUNCT = /[，。！？；：、""''（）《》〈〉「」『』…—·,.!?;:'"()<>\[\]\s]/g;
+const state = {
+  entries: [],
+  availLangs: [],
+  settings: {
+    mode:'untimed', seconds:60, promptLang:null, order:'seq',
+    ignorePunct:false, loop:false, showPinyinHint:true
+  }
+};
+let mem = null; // in-memory fallback for records
+let sess = null;
+let ticker = null;
+
+/* ============ 存储（localStorage + 回退） ============ */
+const KEY='mm_typing_records_v1';
+function loadRecords(){
+  try{const r=localStorage.getItem(KEY);return r?JSON.parse(r):[];}
+  catch(e){return mem||[];}
+}
+function saveRecords(list){
+  try{localStorage.setItem(KEY,JSON.stringify(list));}
+  catch(e){mem=list;}
+}
+
+/* ============ 视图切换 ============ */
+function showView(v){
+  ['setup','practice','result','records'].forEach(id=>{
+    document.getElementById('view-'+id).classList.toggle('hidden', id!==v);
+  });
+  document.getElementById('navSetup').classList.toggle('active', v==='setup'||v==='practice'||v==='result');
+  document.getElementById('navRecords').classList.toggle('active', v==='records');
+  if(v!=='practice') stopTicker();
+  if(v==='records') renderRecords();
+}
+
+/* ============ 导入解析 ============ */
+const HEADER_MAP=[
+  [/^(汉字|漢字|词语|詞語|句子|中文|chinese|hanzi|zh)$/i,'hanzi'],
+  [/^(拼音|pinyin|py)$/i,'pinyin'],
+  [/^(英语|英文|english|eng|en)$/i,'en'],
+  [/^(俄语|俄文|russian|ru|русский)$/i,'ru'],
+  [/^(泰语|泰文|thai|th|ไทย)$/i,'th'],
+];
+function detectDelim(line){
+  if(line.indexOf('\t')>=0) return '\t';
+  if(line.indexOf('|')>=0) return '|';
+  if(line.indexOf('，')>=0 && line.indexOf(',')<0) return '，';
+  return ',';
+}
+function classifyLatin(v){
+  if(/[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüĀÁǍÀ]/.test(v)) return 'pinyin';
+  return null; // 无声调，按列序处理
+}
+function parseImport(text){
+  const rawLines = text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);
+  if(!rawLines.length) return {entries:[],langs:[]};
+  const delim = detectDelim(rawLines[0]);
+  // 检测表头
+  let colMap=null, start=0;
+  const firstCells = rawLines[0].split(delim).map(s=>s.trim());
+  const maybe = firstCells.map(c=>{for(const[re,k]of HEADER_MAP)if(re.test(c))return k;return null;});
+  if(maybe.filter(Boolean).length>=2 && maybe[0]){ colMap=maybe; start=1; }
+
+  const orderFallback=['pinyin','en','ru','th'];
+  const entries=[];
+  for(let i=start;i<rawLines.length;i++){
+    const cells=rawLines[i].split(delim).map(s=>s.trim());
+    if(!cells[0]) continue;
+    const e={hanzi:cells[0],pinyin:'',en:'',ru:'',th:''};
+    const rest=cells.slice(1);
+    if(colMap){
+      for(let c=1;c<colMap.length;c++){
+        const key=colMap[c]; if(key&&key!=='hanzi'&&cells[c]) e[key]=cells[c];
+      }
+    }else{
+      let fbIdx=0;
+      rest.forEach(val=>{
+        if(!val)return;
+        if(/[\u0E00-\u0E7F]/.test(val)){e.th=val;return;}          // 泰文
+        if(/[\u0400-\u04FF]/.test(val)){e.ru=val;return;}          // 西里尔
+        const c=classifyLatin(val);
+        if(c==='pinyin'){e.pinyin=e.pinyin||val;return;}
+        // 无声调拉丁：按剩余顺序落位
+        while(fbIdx<orderFallback.length){
+          const k=orderFallback[fbIdx++];
+          if(!e[k]){e[k]=val;break;}
+        }
+      });
+    }
+    entries.push(e);
+  }
+  const langs=['pinyin','en','ru','th'].filter(l=>entries.some(e=>e[l]));
+  return {entries,langs};
+}
+
+function refreshParse(){
+  const {entries,langs}=parseImport(document.getElementById('importBox').value);
+  state.entries=entries; state.availLangs=langs;
+  const info=document.getElementById('parseInfo');
+  if(!entries.length){ info.textContent='尚未导入内容。'; }
+  else{
+    const names={pinyin:'拼音',en:'英语',ru:'俄语',th:'泰语'};
+    info.innerHTML=`已解析 <span class="pill">${entries.length}</span> 条 · 可用提示语种：`+
+      langs.map(l=>`<span class="pill">${names[l]}</span>`).join(' ');
+  }
+  renderLangChips();
+}
+
+/* ============ 语种提示 chips ============ */
+const LANG_NAME={pinyin:'拼音',en:'英语',ru:'俄语',th:'泰语',dictation:'听写'};
+function renderLangChips(){
+  const box=document.getElementById('langChips'); box.innerHTML='';
+  const opts=[...state.availLangs];
+  if('speechSynthesis' in window) opts.push('dictation'); // 听写模式（音频提示）
+  if(opts.length && (!state.settings.promptLang || !opts.includes(state.settings.promptLang)))
+    state.settings.promptLang=opts[0];
+  opts.forEach(l=>{
+    const c=document.createElement('span');
+    c.className='chip'+(state.settings.promptLang===l?' on':'');
+    c.textContent=LANG_NAME[l];
+    c.onclick=()=>{state.settings.promptLang=l;renderLangChips();};
+    box.appendChild(c);
+  });
+  if(!opts.length) box.innerHTML='<span class="hint">导入后自动显示可用提示语种</span>';
+}
+
+/* ============ 选项设置 ============ */
+function setMode(m){state.settings.mode=m;
+  document.querySelectorAll('#segMode button').forEach(b=>b.classList.toggle('on',b.dataset.v===m));
+  document.getElementById('timeWrap').classList.toggle('hidden',m!=='timed');
+}
+function setSeconds(s){state.settings.seconds=s;
+  document.querySelectorAll('#segTime button').forEach(b=>b.classList.toggle('on',+b.dataset.v===s));
+}
+function setOrder(o){state.settings.order=o;
+  document.querySelectorAll('#segOrder button').forEach(b=>b.classList.toggle('on',b.dataset.v===o));
+}
+function toggleOpt(key,el){state.settings[key]=!state.settings[key];el.classList.toggle('on',state.settings[key]);}
+
+/* ============ 示例数据 ============ */
+function loadSample(kind){
+  let t;
+  if(kind==='sent'){
+    t=`汉字,拼音,英语,俄语,泰语
+我是学生。,wǒ shì xuésheng,I am a student.,Я студент.,ฉันเป็นนักเรียน
+我喜欢学习汉语。,wǒ xǐhuan xuéxí hànyǔ,I like studying Chinese.,Я люблю изучать китайский.,ฉันชอบเรียนภาษาจีน
+今天天气很好。,jīntiān tiānqì hěn hǎo,The weather is nice today.,Сегодня хорошая погода.,วันนี้อากาศดี
+请给我一杯水。,qǐng gěi wǒ yì bēi shuǐ,Please give me a glass of water.,Дайте мне стакан воды.,ขอน้ำหนึ่งแก้ว
+你叫什么名字？,nǐ jiào shénme míngzi,What is your name?,Как тебя зовут?,คุณชื่ออะไร`;
+  }else{
+    t=`汉字,拼音,英语,俄语,泰语
+你好,nǐ hǎo,hello,привет,สวัสดี
+谢谢,xièxie,thank you,спасибо,ขอบคุณ
+朋友,péngyou,friend,друг,เพื่อน
+老师,lǎoshī,teacher,учитель,ครู
+学生,xuésheng,student,студент,นักเรียน
+学习,xuéxí,to study,учиться,เรียน
+喜欢,xǐhuan,to like,нравиться,ชอบ
+苹果,píngguǒ,apple,яблоко,แอปเปิล
+学校,xuéxiào,school,школа,โรงเรียน
+天气,tiānqì,weather,погода,อากาศ
+今天,jīntiān,today,сегодня,วันนี้
+中国,zhōngguó,China,Китай,ประเทศจีน`;
+  }
+  document.getElementById('importBox').value=t;
+  refreshParse();
+}
+
+/* ============ 练习引擎 ============ */
+function buildQueue(){
+  let q=state.entries.map((e,i)=>i);
+  if(state.settings.order==='rand'){
+    for(let i=q.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[q[i],q[j]]=[q[j],q[i]];}
+  }
+  return q;
+}
+function targetOf(e){
+  let t=e.hanzi.replace(/\s/g,'');
+  if(state.settings.ignorePunct) t=t.replace(PUNCT,'');
+  return t;
+}
+function startPractice(){
+  if(!state.entries.length){alert('请先导入词语或句子。');return;}
+  if(!state.settings.promptLang){alert('请选择一种提示方式。');return;}
+  sess={
+    queue:buildQueue(), qi:0, mode:state.settings.mode, promptLang:state.settings.promptLang,
+    startTs:Date.now(), completed:0, perfect:0, errorItems:0, charsTyped:0,
+    attempted:0, wrong:[], hadError:false, curTarget:'', running:true
+  };
+  showView('practice');
+  document.getElementById('statTimer').classList.remove('low');
+  document.getElementById('vTimer').textContent = sess.mode==='timed'?fmt(state.settings.seconds):'0:00';
+  loadItem();
+  startTicker();
+  const inp=document.getElementById('typeInput'); inp.focus();
+}
+
+function currentEntry(){
+  if(sess.qi>=sess.queue.length){
+    if(state.settings.loop){ sess.queue=buildQueue(); sess.qi=0; }
+    else return null;
+  }
+  return state.entries[sess.queue[sess.qi]];
+}
+
+function loadItem(){
+  const e=currentEntry();
+  if(!e){ finishSession('done'); return; }
+  sess.hadError=false;
+  sess.curTarget=targetOf(e);
+  sess.curEntry=e;
+  // 提示区
+  const lead=document.getElementById('promptLead');
+  const ptext=document.getElementById('promptText');
+  const psub=document.getElementById('promptSub');
+  const lang=sess.promptLang;
+  lead.textContent = LANG_NAME[lang];
+  if(lang==='dictation'){
+    ptext.textContent='🎧 听音输入';
+    ptext.classList.add('small');
+    psub.textContent = state.settings.showPinyinHint? '（点朗读听发音）':'';
+    setTimeout(speakCurrent,250);
+  }else{
+    ptext.classList.toggle('small', (e[lang]||'').length>10);
+    ptext.textContent = e[lang]||'（缺此语种）';
+    psub.textContent = (state.settings.showPinyinHint && lang!=='pinyin' && e.pinyin)? e.pinyin : '';
+  }
+  renderCells('');
+  const inp=document.getElementById('typeInput'); inp.value=''; inp.focus();
+  updateStats();
+}
+
+function renderCells(val){
+  const box=document.getElementById('cells'); box.innerHTML='';
+  const tgt=sess.curTarget;
+  for(let i=0;i<tgt.length;i++){
+    const cell=document.createElement('div'); cell.className='cell';
+    const gx=document.createElement('span');gx.className='grid-x';
+    const gy=document.createElement('span');gy.className='grid-y';
+    const ch=document.createElement('span');ch.className='ch';
+    cell.appendChild(gx);cell.appendChild(gy);cell.appendChild(ch);
+    if(i<val.length){
+      ch.textContent=val[i];
+      if(val[i]===tgt[i]) cell.classList.add('correct');
+      else cell.classList.add('wrong');
+    }else if(i===val.length){
+      cell.classList.add('cur');
+      ch.textContent='';
+    }
+    box.appendChild(cell);
+  }
+}
+
+function onType(){
+  if(!sess||!sess.running) return;
+  const inp=document.getElementById('typeInput');
+  let val=inp.value.replace(/\s/g,'');
+  if(state.settings.ignorePunct) val=val.replace(PUNCT,'');
+  const tgt=sess.curTarget;
+  renderCells(val);
+  // 前缀是否出错
+  let mismatch=false;
+  for(let i=0;i<val.length && i<tgt.length;i++){ if(val[i]!==tgt[i]){mismatch=true;break;} }
+  if(mismatch || val.length>tgt.length){ sess.hadError=true; }
+  if(val===tgt && tgt.length){ commitItem(true); }
+}
+
+function commitItem(correct){
+  const box=document.getElementById('cells');
+  if(correct){
+    sess.completed++; sess.attempted++;
+    sess.charsTyped+=sess.curTarget.length;
+    if(!sess.hadError) sess.perfect++; else { sess.errorItems++; pushWrong(); }
+    box.classList.add('flash-ok'); setTimeout(()=>box.classList.remove('flash-ok'),400);
+    sess.qi++;
+    setTimeout(()=>{ if(sess&&sess.running) loadItem(); },300);
+  }
+  updateStats();
+}
+function pushWrong(){
+  const e=sess.curEntry;
+  if(e && !sess.wrong.find(w=>w.h===e.hanzi))
+    sess.wrong.push({h:e.hanzi,p:e.pinyin});
+}
+
+function skipItem(){
+  if(!sess||!sess.running) return;
+  sess.attempted++; sess.errorItems++; sess.hadError=true; pushWrong();
+  sess.qi++; loadItem();
+}
+function revealHint(){
+  if(!sess) return;
+  const e=sess.curEntry;
+  const psub=document.getElementById('promptSub');
+  psub.textContent = e.hanzi + (e.pinyin? '  '+e.pinyin : '');
+  sess.hadError=true; // 用了答案提示视作出错
+}
+function speakCurrent(){
+  if(!sess||!('speechSynthesis'in window))return;
+  const u=new SpeechSynthesisUtterance(sess.curEntry.hanzi);
+  u.lang='zh-CN'; u.rate=0.85;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ============ 计时 & 统计 ============ */
+function startTicker(){ stopTicker(); ticker=setInterval(tick,250); }
+function stopTicker(){ if(ticker){clearInterval(ticker);ticker=null;} }
+function tick(){
+  if(!sess||!sess.running)return;
+  const elapsed=(Date.now()-sess.startTs)/1000;
+  if(sess.mode==='timed'){
+    const left=Math.max(0,state.settings.seconds-elapsed);
+    document.getElementById('vTimer').textContent=fmt(Math.ceil(left));
+    document.getElementById('statTimer').classList.toggle('low',left<=10);
+    if(left<=0){ finishSession('timeup'); return; }
+  }else{
+    document.getElementById('vTimer').textContent=fmt(Math.floor(elapsed));
+  }
+  updateStats();
+}
+function updateStats(){
+  if(!sess)return;
+  const total=state.settings.loop?'∞':state.entries.length;
+  document.getElementById('vProgress').textContent=`${Math.min(sess.qi+1,state.entries.length)}/${total}`;
+  document.getElementById('vDone').textContent=sess.completed;
+  const acc=sess.completed?Math.round(sess.perfect/sess.completed*100):100;
+  document.getElementById('vAcc').textContent=acc+'%';
+  const min=Math.max((Date.now()-sess.startTs)/60000,1/600);
+  document.getElementById('vSpeed').textContent=Math.round(sess.charsTyped/min);
+}
+function fmt(s){const m=Math.floor(s/60);const ss=Math.floor(s%60);return m+':'+String(ss).padStart(2,'0');}
+
+/* ============ 结束 & 结果 ============ */
+function finishSession(reason){
+  if(!sess||!sess.running)return;
+  sess.running=false; stopTicker();
+  const elapsedSec=Math.round((Date.now()-sess.startTs)/1000);
+  const min=Math.max(elapsedSec/60,1/600);
+  const cpm=Math.round(sess.charsTyped/min);
+  const acc=sess.completed?Math.round(sess.perfect/sess.completed*100):0;
+  const rec={
+    ts:Date.now(),
+    mode: sess.mode==='timed'?('限时'+fmt(state.settings.seconds)):'不限时',
+    lang: LANG_NAME[sess.promptLang],
+    attempted: sess.attempted,
+    completed: sess.completed,
+    perfect: sess.perfect,
+    acc, timeSec: elapsedSec, cpm
+  };
+  const list=loadRecords(); list.push(rec); saveRecords(list);
+  renderResult(reason,rec);
+  showView('result');
+}
+function renderResult(reason,rec){
+  const titles={timeup:'⏰ 时间到！',done:'✅ 全部完成！',manual:'练习结束',done2:''};
+  document.getElementById('resultTitle').textContent=titles[reason]||'练习结束';
+  const g=document.getElementById('resultGrid');
+  g.innerHTML=`
+    ${box('完成词数',rec.completed)}
+    ${box('准确',rec.perfect)}
+    ${box('准确率',rec.acc+'%')}
+    ${box('用时',fmt(rec.timeSec))}
+    ${box('速度',rec.cpm+' 字/分')}
+  `;
+  const w=document.getElementById('wrongWrap');
+  if(sess.wrong.length){
+    w.innerHTML='<div class="hint" style="margin:6px 0 8px">需复习：</div><div class="wrong-list">'+
+      sess.wrong.map(x=>`<span class="wrong-item">${x.h}<small>${x.p||''}</small></span>`).join('')+'</div>';
+  }else w.innerHTML='<div class="hint">全部一次答对，非常棒！</div>';
+}
+function box(k,v){return `<div class="rbox"><div class="v">${v}</div><div class="k">${k}</div></div>`;}
+
+/* ============ 记录表 ============ */
+function renderRecords(){
+  const list=loadRecords();
+  const body=document.getElementById('recBody');
+  const sum=document.getElementById('recSummary');
+  if(!list.length){
+    body.innerHTML='<tr><td colspan="8" class="empty">还没有练习记录，去练一次吧！</td></tr>';
+    sum.innerHTML=''; drawTrend([]); document.getElementById('trendLabel').textContent=''; return;
+  }
+  body.innerHTML=list.slice().reverse().map(r=>{
+    const d=new Date(r.ts);
+    const dt=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    return `<tr><td>${dt}</td><td>${r.mode}</td><td>${r.lang}</td><td>${r.attempted}</td>
+      <td>${r.completed}</td><td>${r.acc}%</td><td>${fmt(r.timeSec)}</td><td><b>${r.cpm}</b></td></tr>`;
+  }).join('');
+  const bestCpm=Math.max(...list.map(r=>r.cpm));
+  const bestAcc=Math.max(...list.map(r=>r.acc));
+  const totalWords=list.reduce((a,r)=>a+r.completed,0);
+  sum.innerHTML=`
+    <div class="rs"><div class="v">${list.length}</div><div class="k">练习次数</div></div>
+    <div class="rs"><div class="v">${totalWords}</div><div class="k">累计词数</div></div>
+    <div class="rs"><div class="v">${bestCpm}</div><div class="k">最快 字/分</div></div>
+    <div class="rs"><div class="v">${bestAcc}%</div><div class="k">最高准确率</div></div>`;
+  drawTrend(list.slice(-15).map(r=>r.cpm));
+  document.getElementById('trendLabel').textContent='最近速度趋势（字/分）';
+}
+function drawTrend(vals){
+  const svg=document.getElementById('trend'); const W=600,H=120,pad=10;
+  if(vals.length<2){svg.innerHTML=`<text x="300" y="64" text-anchor="middle" fill="#6d6553" font-size="13" font-family="KaiTi,serif">${vals.length?'至少两次练习后显示趋势':''}</text>`;return;}
+  const max=Math.max(...vals),min=Math.min(...vals);
+  const rng=Math.max(max-min,1);
+  const step=(W-pad*2)/(vals.length-1);
+  const pts=vals.map((v,i)=>{
+    const x=pad+i*step;
+    const y=H-pad-((v-min)/rng)*(H-pad*2);
+    return[x,y];
+  });
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  const area=path+` L${pts[pts.length-1][0].toFixed(1)} ${H-pad} L${pad} ${H-pad} Z`;
+  svg.innerHTML=`
+    <path d="${area}" fill="#274A3F" fill-opacity="0.08"/>
+    <path d="${path}" fill="none" stroke="#274A3F" stroke-width="2.5" stroke-linejoin="round"/>
+    ${pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.5" fill="#F2A900" stroke="#274A3F" stroke-width="1.5"/>`).join('')}`;
+}
+function exportCSV(){
+  const list=loadRecords(); if(!list.length){alert('暂无记录');return;}
+  const head='日期时间,计时,提示语种,题数,完成,准确,准确率,用时秒,字每分\n';
+  const rows=list.map(r=>{
+    const d=new Date(r.ts).toLocaleString('zh-CN');
+    return [d,r.mode,r.lang,r.attempted,r.completed,r.perfect,r.acc+'%',r.timeSec,r.cpm].join(',');
+  }).join('\n');
+  const blob=new Blob(['\ufeff'+head+rows],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='打字练习记录.csv';a.click();
+}
+function clearRecords(){ if(confirm('确定清空全部练习记录？此操作不可恢复。')){saveRecords([]);renderRecords();} }
+
+/* ============ 事件绑定 ============ */
+const typeInput=document.getElementById('typeInput');
+typeInput.addEventListener('input',e=>{ if(!e.isComposing) onType(); });
+typeInput.addEventListener('compositionend',onType);
+typeInput.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    if(!sess||!sess.running)return;
+    const inp=document.getElementById('typeInput');
+    let val=inp.value.replace(/\s/g,''); if(state.settings.ignorePunct)val=val.replace(PUNCT,'');
+    if(val===sess.curTarget) commitItem(true);
+    else{ sess.hadError=true; document.getElementById('cells').classList.add('shake');
+      setTimeout(()=>document.getElementById('cells').classList.remove('shake'),300); }
+  }
+});
+document.getElementById('importBox').addEventListener('input',refreshParse);
+
+/* 初始 */
+loadSample('mix');
+refreshParse();
+</script>
+</body>
+</html>
